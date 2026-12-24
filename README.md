@@ -1,5 +1,7 @@
 # AI-in-TA Telegram Bot
 
+> **Service temporarily paused (December 24, 2026).** The hosted Telegram bot is on a maintenance break; daily briefings and fresh generation are suspended. The source code remains available under the [MIT license](LICENSE) — feel free to use, fork, and self-host it. See [Quickstart](#quickstart) to run your own instance.
+
 [![CI](https://github.com/Da6ka/ai-in-ta-telegram-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/Da6ka/ai-in-ta-telegram-bot/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Da6ka/ai-in-ta-telegram-bot)](https://github.com/Da6ka/ai-in-ta-telegram-bot/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -8,7 +10,7 @@ A Telegram bot that sends a **daily briefing on AI in recruitment** — the late
 
 Subscribers tap `/subscribe` and get the briefing every weekday morning at **09:05 UTC / 12:05 MSK** (Mon-Fri; Monday's edition widens its freshness window to cover the weekend). No app to install, no laptop to keep awake — everything runs on GitHub Actions and a Cloudflare Worker.
 
-You can try the bot in Telegram: @AIinTANewsBot (access needs my approval, which I give in due course; if you need it right away, DM me on Telegram: @Da6ka).
+When the hosted service resumes, you can try the bot in Telegram: @AIinTANewsBot (access requires my approval; for questions, DM me on Telegram: @Da6ka).
 
 ---
 
@@ -118,7 +120,7 @@ To stop: **`/unsubscribe`** ends the daily send but keeps your access; **`/forge
 
 > **`/pause [message]` freezes the bot and stops it spending on Claude API.** While it's on, non-admin users get a short "paused for a short update" notice for every command except `/briefing` (which serves the last saved edition, without generating) and the privacy commands (`/privacy`, `/mydata`, `/forgetme`, `/unsubscribe`) — those stay reachable so a pause can never trap someone's data. Every paid path is withheld: `/newbriefing`, `/ask`, and `/briefing`'s generate-fallback all return the notice, for admins too, so a pause means zero spend. `scheduled()` also stops dispatching the daily digest and skips the heartbeat. Owner and delegated admins bypass the user-facing notice, so `/resume` always works. An optional message is fanned out to subscribers as the pause announcement, over the same runner path as `/broadcast` — `/resume [message]` does the same for the all-clear.
 >
-> **One caveat for the daily digest.** `daily-briefing.yml` also has GitHub's own backup `schedule` trigger, which the Worker can't suppress. To stop the digest fully, disable that workflow while paused: `gh workflow disable daily-briefing.yml` (re-enable it with `gh workflow enable daily-briefing.yml` at release).
+> **One caveat for the daily digest.** GitHub's own backup schedule (`daily-briefing.yml`) and watchdog (`daily-briefing-watchdog.yml`) run independently of the Worker. To stop automated generation and fallback attempts fully, disable both workflows while paused: `gh workflow disable daily-briefing.yml` and `gh workflow disable daily-briefing-watchdog.yml`. Re-enable both when resuming with `gh workflow enable` and the corresponding filenames. The production Cloudflare heartbeat can also be temporarily removed in the dashboard if its scheduled invocation is unnecessary during maintenance; the next Worker deployment restores it from `worker/wrangler.toml`.
 
 **Owner-only**
 

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Hosted service maintenance pause — 2026-12-24
+
+- The owner paused the hosted Telegram bot. Paid generation and the Worker's daily dispatch are blocked by the existing maintenance gate while it is active.
+- Removed the production Cloudflare heartbeat Cron Trigger (`0 12 * * MON-FRI`) in the dashboard; the 09:05 UTC daily trigger was left in place. The source configuration is unchanged, so a subsequent Worker deployment restores the heartbeat.
+- Manually disabled `daily-briefing.yml` and `daily-briefing-watchdog.yml` in GitHub Actions to stop the independent daily schedule and fallback dispatch. Verified both were disabled. CI and event-driven/manual workflows remain available; no other current workflow defines a schedule.
+- To resume the hosted service: restore the heartbeat trigger (or deploy the Worker), enable both scheduled workflows, then lift maintenance with `/resume`. Verify delivery and monitor the next scheduled run. Avoid manually running paid generation while maintenance is active.
+- The source remains available under the MIT license. No application code, credentials, subscriber data, or deployment configuration in the repository changed.
+
 ## [1.11.0] - 2026-10-27
 
 ### /newbriefing: one per person per day, two across everyone (was two and two)
